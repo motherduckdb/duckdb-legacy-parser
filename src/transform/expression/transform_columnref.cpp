@@ -34,7 +34,7 @@ QualifiedColumnName TransformQualifiedColumnName(duckdb_libpgquery::PGList &list
 }
 
 unique_ptr<ParsedExpression> Transformer::TransformStarExpression(duckdb_libpgquery::PGAStar &star) {
-	auto result = make_uniq<StarExpression>(Identifier(star.relation ? star.relation : string()));
+	auto result = make_uniq<StarExpression>(star.relation ? Identifier(star.relation) : Identifier());
 	if (star.except_list) {
 		for (auto head = star.except_list->head; head; head = head->next) {
 			auto exclude_column_list = PGPointerCast<duckdb_libpgquery::PGList>(head->data.ptr_value);

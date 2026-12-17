@@ -40,6 +40,8 @@ struct PivotColumn;
 struct PivotColumnEntry;
 struct ExtraDropInfo;
 
+enum class InsertColumnOrder : uint8_t;
+
 //! The transformer class is responsible for transforming the internal Postgres
 //! parser representation into the DuckDB representation
 class Transformer {

@@ -8,7 +8,7 @@ namespace duckdb {
 unique_ptr<AttachStatement> Transformer::TransformAttach(duckdb_libpgquery::PGAttachStmt &stmt) {
 	auto result = make_uniq<AttachStatement>();
 	auto info = make_uniq<AttachInfo>();
-	info->name = Identifier(stmt.name ? stmt.name : string());
+	info->name = stmt.name ? Identifier(stmt.name) : Identifier();
 	info->path = stmt.path;
 	info->on_conflict = TransformOnConflict(stmt.onconflict);
 

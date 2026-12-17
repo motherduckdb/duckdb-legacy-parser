@@ -64,7 +64,7 @@ unique_ptr<ParsedExpression> Transformer::TransformTypeExpressionInternal(duckdb
 	for (auto typemod = typmods ? typmods->head : nullptr; typemod; typemod = typemod->next) {
 		// Type mods are always a list of (name, node) pairs
 
-		string name_str;
+		Identifier name;
 		auto typemod_node = PGPointerCast<duckdb_libpgquery::PGNode>(typemod->data.ptr_value);
 
 		if (typemod_node->type == duckdb_libpgquery::T_PGList) {
@@ -82,7 +82,7 @@ unique_ptr<ParsedExpression> Transformer::TransformTypeExpressionInternal(duckdb
 				if (name_node->type != duckdb_libpgquery::T_PGString) {
 					throw ParserException("Expected a constant as type modifier name");
 				}
-				name_str = PGPointerCast<duckdb_libpgquery::PGValue>(name_node.get())->val.str;
+				name = Identifier(PGPointerCast<duckdb_libpgquery::PGValue>(name_node.get())->val.str);
 			}
 		}
 
@@ -95,7 +95,7 @@ unique_ptr<ParsedExpression> Transformer::TransformTypeExpressionInternal(duckdb
 		if (typemod_node->type == duckdb_libpgquery::T_PGTypeName) {
 			auto type_node = *PGPointerCast<duckdb_libpgquery::PGTypeName>(typemod_node.get());
 			auto type_expr = TransformTypeExpression(type_node);
-			type_expr->SetAlias(Identifier(std::move(name_str)));
+			type_expr->SetAlias(std::move(name));
 			type_params.push_back(std::move(type_expr));
 		} else {
 			// Expression
@@ -106,7 +106,7 @@ unique_ptr<ParsedExpression> Transformer::TransformTypeExpressionInternal(duckdb
 				throw ParserException("Expected a constant as type modifier");
 			}
 
-			expr->SetAlias(Identifier(std::move(name_str)));
+			expr->SetAlias(std::move(name));
 			type_params.push_back(std::move(expr));
 		}
 	}

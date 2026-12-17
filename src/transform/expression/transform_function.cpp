@@ -90,7 +90,7 @@ void Transformer::TransformWindowFrame(duckdb_libpgquery::PGWindowDef &window_sp
 		                         WindowBoundary::CURRENT_ROW_RANGE, WindowBoundary::CURRENT_ROW_GROUPS);
 	}
 
-	D_ASSERT(expr.start != WindowBoundary::INVALID && expr.end != WindowBoundary::INVALID);
+	D_ASSERT(expr.WindowStart() != WindowBoundary::INVALID && expr.WindowEnd() != WindowBoundary::INVALID);
 	if (((window_spec.frameOptions & (FRAMEOPTION_START_OFFSET_PRECEDING | FRAMEOPTION_START_OFFSET_FOLLOWING)) &&
 	     !expr.StartExprMutable()) ||
 	    ((window_spec.frameOptions & (FRAMEOPTION_END_OFFSET_PRECEDING | FRAMEOPTION_END_OFFSET_FOLLOWING)) &&
@@ -195,7 +195,7 @@ unique_ptr<ParsedExpression> Transformer::TransformFuncCall(duckdb_libpgquery::P
 		}
 
 		for (auto &child : children) {
-			if (!child->GetAlias().empty()) {
+			if (child->HasAlias()) {
 				auto name = child->GetAlias();
 				expr->GetArgumentsMutable().emplace_back(std::move(name), std::move(child));
 			} else {
@@ -337,7 +337,7 @@ unique_ptr<ParsedExpression> Transformer::TransformFuncCall(duckdb_libpgquery::P
 	// an aliased child is a named argument (name := value)
 	vector<FunctionArgument> arguments;
 	for (auto &child : children) {
-		if (!child->GetAlias().empty()) {
+		if (child->HasAlias()) {
 			auto name = child->GetAlias();
 			arguments.emplace_back(std::move(name), std::move(child));
 		} else {
